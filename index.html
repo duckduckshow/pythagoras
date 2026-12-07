@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de-AT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythagoras-Trainer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192b39;background:#eff5f5;font:17px/1.5 system-ui,sans-serif}header{background:#123b40;color:white;padding:36px 20px 58px}header p{color:#d0eeea;margin:8px 0 0}h1{font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.05em;line-height:1.04;margin:0}main{padding:0 16px 30px;margin-top:-24px}.wrap{max-width:850px;margin-inline:auto}nav,article,details{background:white;border:1px solid #d5e5e5;border-radius:16px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}article{margin-top:14px;padding:clamp(16px,4vw,32px)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:9px 14px;background:#e2f1ef;color:#144943;font-weight:700}button[aria-pressed=true],button.primary{background:#14665b;color:white}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #ad580a;outline-offset:3px}input,select{border:1px solid #7d969c;border-radius:8px;padding:6px 9px;color:inherit;background:white;max-width:100%}input.short{width:5.2rem}input.formula{width:15rem}h2{font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.2;margin:8px 0 12px}.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92em;color:#3f5b62}.given{font-weight:750;color:#144943;background:#e2f1ef;border-radius:8px;padding:7px 12px;display:inline-block}fieldset{min-width:0;margin:14px 0;border:1px solid #d5e5e5;border-radius:10px;padding:10px 12px}legend{font-weight:750;padding-inline:5px}.line,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.muted{color:#465f65;font-size:.92em;display:block;margin-top:5px}.actions{margin-top:14px}.next{margin-left:auto}.feedback{background:#fff0d6;padding:10px 12px;border-radius:8px;margin-top:14px}.feedback.ok{background:#e2f5e9;color:#164a34}.feedback:empty{display:none}details{margin-top:14px;padding:12px 16px}summary{cursor:pointer;font-weight:700}.sketch{display:block;width:min(100%,240px);height:auto;margin:8px 0}.sketch text{font:700 16px system-ui;fill:#192b39}.sketch path{fill:none;stroke:#14665b;stroke-width:2}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:570px){nav{grid-template-columns:1fr}nav button{text-align:left}.next{margin-left:0}}
+</style>
+<header><div class="wrap"><h1>Pythagoras-Trainer</h1><p>Dreiecke prüfen, Seiten berechnen und Textaufgaben lösen.</p></div></header>
+<main><div class="wrap">
+<nav aria-label="Übungsbereiche"><button data-mode="0" aria-pressed="true">Rechten Winkel prüfen</button><button data-mode="1" aria-pressed="false">Seiten berechnen</button><button data-mode="2" aria-pressed="false">Textaufgaben</button></nav>
+<article><div class="meta"><span id="mode"></span><span id="score"></span></div><h2 id="title"></h2><div id="prompt"></div>
+<form id="form"><div id="fields"></div><div id="feedback" class="feedback" role="status"></div><div class="actions"><button id="check" class="primary">Prüfen</button><button id="hint" type="button">Tipp</button><button id="solution" type="button">Lösung</button><button id="next" type="button" class="next">Nächste Aufgabe</button></div></form></article>
+<details><summary>Den Satz des Pythagoras nachschauen</summary><p>Im rechtwinkeligen Dreieck sind <i>a</i> und <i>b</i> die Katheten. Sie schließen den rechten Winkel ein. <i>c</i> ist die Hypotenuse. Sie liegt gegenüber und ist die längste Seite.</p><p><strong>a² + b² = c²</strong></p><p>Zum Prüfen quadrierst du die beiden kürzeren Seiten und addierst die Quadrate. Ist die Summe gleich dem Quadrat der längsten Seite, ist das Dreieck rechtwinkelig.</p></details>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('de-AT',{maximumFractionDigits:2}).format(n);
+const modes = ['Rechten Winkel prüfen','Seiten berechnen','Textaufgaben'];
+const triples = [[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25]];
+const examples = [[...triples[0]],[4,5,6],...[...triples.slice(1),[3,4,6],[5,6,8],[6,8,9],[7,9,12],[8,10,14],[10,14,18]]];
+const checks = examples.map(([a,b,c],i)=>({a,b,c,shown:i%2?[c,a,b]:i%3===2?[b,c,a]:[a,b,c]}));
+const letters = ['a','b','c'];
+const sides = [...triples,...[[4,6,null],[5,7,null],[7,9,null],[null,7,10],[null,4,9],[3,null,8],[6,null,11]]]
+  .flatMap(values=>letters.flatMap((missing,i)=>values.every(Number.isFinite)||values[i]===null?[{values,missing,i,unit:'cm'}]:[]));
+const texts = [
+  {title:'Die Leiter',story:'Eine Leiter ist 5 m lang. Ihr Fuß steht 3 m von einer senkrechten Wand entfernt. Der Boden ist waagrecht. Wie hoch reicht die Leiter an der Wand?',values:[3,null,5],i:1,unit:'m',before:'Die Leiter reicht',after:'m hoch.'},
+  {title:'Die Diagonale im Garten',story:'Ein rechteckiger Garten ist 12 m lang und 5 m breit. Du gehst gerade von einer Ecke zur gegenüberliegenden Ecke. Wie lang ist der Weg?',values:[12,5,null],i:2,unit:'m',before:'Der Weg ist',after:'m lang.'},
+  {title:'Das Spannseil',story:'Ein Seil führt von der Spitze eines 6 m hohen, senkrechten Masts zum waagrechten Boden. Es trifft den Boden 8 m vom Mastfuß entfernt. Wie lang ist das straff gespannte Seil?',values:[6,8,null],i:2,unit:'m',before:'Das Seil ist',after:'m lang.'},
+  {title:'Die Abkürzung',story:'Ein rechteckiger Schulhof ist 16 m lang und 9 m breit. Wie lang ist der direkte Weg zwischen zwei gegenüberliegenden Ecken?',values:[16,9,null],i:2,unit:'m',before:'Der direkte Weg ist ungefähr',after:'m lang.'},
+  {title:'Die Höhe des Masts',story:'Ein 13 m langes, straff gespanntes Seil führt von der Spitze eines senkrechten Masts zum waagrechten Boden. Der Befestigungspunkt am Boden liegt 5 m vom Mastfuß entfernt. Wie hoch ist der Mast?',values:[null,5,13],i:0,unit:'m',before:'Der Mast ist',after:'m hoch.'},
+  {title:'Die Diagonale am Brett',story:'Ein rechteckiges Brett ist 30 cm lang und 20 cm breit. Wie lang ist der Abstand zwischen zwei gegenüberliegenden Ecken?',values:[30,20,null],i:2,unit:'cm',before:'Der Abstand beträgt ungefähr',after:'cm.'},
+  {title:'Das Rechteck',story:'Die Diagonale eines Rechtecks ist 25 cm lang. Eine Seite ist 7 cm lang. Wie lang ist die andere Seite?',values:[7,null,25],i:1,unit:'cm',before:'Die andere Seite ist',after:'cm lang.'}
+];
+const sketch = '<svg class="sketch" viewBox="0 0 220 140" role="img" aria-label="Rechtwinkeliges Dreieck. a und b bilden den rechten Winkel, c liegt gegenüber."><path d="M37 18 V111 H194 Z M37 97 H51 V111"/><text x="17" y="67">a</text><text x="109" y="133">b</text><text x="121" y="56">c</text></svg>';
+const sets = [checks,sides,texts];
+const bags = [[],[],[]], scores = [0,0,0], last = [null,null,null];
+let mode=0, task, finished=false;
+function input(id,label,cls='short',keyboard='decimal'){
+  return '<label class="sr" for="'+id+'">'+label+'</label><input id="'+id+'" class="'+cls+'" inputmode="'+keyboard+'" autocomplete="off" spellcheck="false">';
+}
+function section(title,html){
+  return '<fieldset><legend>'+title+'</legend>'+html+'</fieldset>';
+}
+function draw(){
+  const bag=bags[mode];
+  if(!bag.length){
+    bag.push(...sets[mode]);
+    for(let i=bag.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [bag[i],bag[j]]=[bag[j],bag[i]];
+    }
+    const intro=last[mode]===null?sets[mode][0]:null;
+    if(intro) bag.push(bag.splice(bag.indexOf(intro),1)[0]);
+    else if(bag.at(-1)===last[mode]) bag.unshift(bag.pop());
+  }
+  task=bag.pop();
+  last[mode]=task;
+  finished=false;
+  $('check').disabled=false;
+  $('mode').textContent=modes[mode];
+  score();
+  show('');
+  if(mode===0){
+    $('title').textContent='Ist das Dreieck rechtwinkelig?';
+    $('prompt').innerHTML='<p class="given">Seitenlängen: '+task.shown.join(' cm · ')+' cm</p><p>Setze die längste Seite rechts ein. Rechne danach beide Seiten der Gleichung aus und vergleiche.</p>';
+    $('fields').innerHTML=section('1. Seitenlängen einsetzen','<div class="line">'+input('first','Erste kürzere Seitenlänge')+'<span>² +</span>'+input('second','Zweite kürzere Seitenlänge')+'<span>²</span><span>≟</span>'+input('longest','Längste Seitenlänge')+'<span>²</span></div>')
+      +section('2. Beide Seiten ausrechnen und vergleichen','<div class="line">'+input('left','Ergebnis links')+'<label class="sr" for="compare">Vergleichszeichen</label><select id="compare"><option value="">Zeichen</option><option value="=">=</option><option value="≠">≠</option></select>'+input('right','Ergebnis rechts')+'</div>')
+      +section('3. Ist das Dreieck rechtwinkelig?','<label class="sr" for="verdict">Ist das Dreieck rechtwinkelig?</label><select id="verdict"><option value="">Bitte auswählen</option><option value="ja">Ja</option><option value="nein">Nein</option></select>');
+    return;
+  }
+  const {values,i,unit}=task;
+  const rounding='Runde bei Bedarf auf zwei Nachkommastellen.';
+  if(mode===1){
+    $('title').textContent='Berechne die Seite '+letters[i]+'.';
+    const given=letters.flatMap((letter,index)=>index===i?[]:[letter+' = '+fmt(values[index])+' '+unit]).join(' · ');
+    $('prompt').innerHTML=sketch+'<div class="given">'+given+'</div>';
+    $('fields').innerHTML=section('1. Formel für '+letters[i]+' angeben','<div class="line"><span>'+letters[i]+' =</span>'+input('formula','Formel für '+letters[i],'formula','text')+'<button id="root" type="button" aria-label="Wurzelzeichen einfügen">√</button><button id="square" type="button" aria-label="Quadratzeichen einfügen">²</button></div><small class="muted">Verwende a, b und c. Für das Quadrat geht auch ^2.</small>')
+      +section('2. Seitenlänge berechnen','<div class="line"><span>'+letters[i]+' =</span>'+input('result','Seitenlänge '+letters[i])+'<span>'+unit+'</span></div><small class="muted">'+rounding+'</small>');
+    $('root').onclick=()=>insertFormula('√()');
+    $('square').onclick=()=>insertFormula('²');
+  } else {
+    $('title').textContent=task.title;
+    $('prompt').textContent=task.story;
+    $('fields').innerHTML=section('Ergänze den Antwortsatz','<div class="line"><span>'+task.before+'</span>'+input('result','Zahl für den Antwortsatz')+'<span>'+task.after+'</span></div><small class="muted">'+rounding+'</small>');
+  }
+}
+function insertFormula(symbol){
+  const field=$('formula');
+  if(field.readOnly) return;
+  const start=field.selectionStart;
+  field.setRangeText(symbol,start,field.selectionEnd,'end');
+  field.focus();
+  if(symbol==='√()') field.setSelectionRange(start+2,start+2);
+}
+function show(message,ok=false){
+  $('feedback').innerHTML=message;
+  $('feedback').classList.toggle('ok',ok);
+}
+function score(){ $('score').textContent=scores[mode]+' selbst gelöst'; }
+function value(id){
+  const value=$(id).value.trim();
+  return /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value)?Number(value.replace(',','.')):NaN;
+}
+const roots=[['c² − b²'],['c² − a²'],['a² + b²','b² + a²']];
+function acceptedFormula(raw,i){
+  const normalized=raw.toLowerCase().replace(/\s/g,'').replace(/−/g,'-').replace(/\^2/g,'²').replace(/^(sqrt|wurzel)/,'√');
+  const formula=normalized.startsWith(letters[i]+'=')?normalized.slice(2):normalized;
+  return roots[i].some(term=>formula==='√('+term.replace(/\s/g,'').replace('−','-')+')');
+}
+function calculate({values:[a,b,c],i}){
+  return [c*c-b*b,c*c-a*a,a*a+b*b][i];
+}
+function explain(){
+  if(mode===0){
+    const {a,b,c}=task, left=a*a+b*b, right=c*c;
+    return a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+left+'.<br>'+c+'² = '+right+'.<br>'+left+(left===right?' = ':' ≠ ')+right+'. Das Dreieck ist '+(left===right?'rechtwinkelig.':'nicht rechtwinkelig.');
+  }
+  const {values:[a,b,c],i,unit}=task;
+  const terms=[c+'² − '+b+'²',c+'² − '+a+'²',a+'² + '+b+'²'];
+  const radicand=calculate(task), answer=Math.sqrt(radicand);
+  const formula=letters[i]+' = √('+roots[i][0]+') = √('+terms[i]+') = √'+radicand;
+  const result=formula+(Number.isInteger(answer)?' = ':' ≈ ')+fmt(answer)+' '+unit+'.';
+  return mode===2?result+'<br>'+task.before+' '+fmt(answer)+' '+task.after:result;
+}
+function finish(){
+  finished=true;
+  $('check').disabled=true;
+  $('fields').querySelectorAll('input').forEach(field=>field.readOnly=true);
+  $('fields').querySelectorAll('select,button').forEach(field=>field.disabled=true);
+  $('next').focus();
+}
+$('form').onsubmit=event=>{
+  event.preventDefault();
+  if(finished) return;
+  if(mode===0){
+    const {a,b,c}=task, left=a*a+b*b, right=c*c, equal=left===right;
+    if(value('longest')!==c) return show('Rechts kommt die längste Seitenlänge hin.');
+    const first=value('first'),second=value('second');
+    if(!((first===a&&second===b)||(first===b&&second===a))) return show('Setze links die beiden kürzeren Seitenlängen ein.');
+    if(value('left')!==left) return show('Quadriere links jede Seitenlänge einzeln. Addiere dann die beiden Quadrate.');
+    if(value('right')!==right) return show('Quadriere rechts die längste Seitenlänge.');
+    if($('compare').value!==(equal?'=':'≠')) return show('Vergleiche die beiden ausgerechneten Zahlen. Sind sie gleich?');
+    if($('verdict').value!==(equal?'ja':'nein')) return show('Wenn die beiden Zahlen gleich sind, ist das Dreieck rechtwinkelig. Wähle die passende Antwort.');
+  } else {
+    if(mode===1&&!acceptedFormula($('formula').value,task.i)) return show('Überprüfe die Formel. Verwende die Seitenbuchstaben und setze alles unter der Wurzel in Klammern.');
+    if(value('result')!==Number(Math.sqrt(calculate(task)).toFixed(2))) return show('Überprüfe die Seitenlänge. Ziehe am Ende die Wurzel und runde bei Bedarf auf zwei Nachkommastellen.');
+  }
+  scores[mode]++;
+  score();
+  show('<strong>Richtig!</strong><br>'+explain(),true);
+  finish();
+};
+$('hint').onclick=()=>{
+  if(finished) return;
+  if(mode===0) return show('Links stehen die Quadrate der kürzeren Seiten, rechts das Quadrat der längsten Seite.');
+  if(mode===2) return show('Skizziere ein rechtwinkeliges Dreieck. Welche Seite liegt gegenüber dem rechten Winkel? Entscheide dann, ob du die Quadrate addierst oder voneinander abziehst.');
+  show(task.i===2?'Du suchst die Hypotenuse. Addiere die beiden Kathetenquadrate und ziehe die Wurzel.':'Du suchst eine Kathete. Ziehe vom Hypotenusenquadrat das Quadrat der bekannten Kathete ab und ziehe die Wurzel.');
+};
+$('solution').onclick=()=>{if(!finished){show('<strong>Lösung</strong><br>'+explain());finish();}};
+$('next').onclick=()=>{draw();$('fields').querySelector('input').focus();};
+document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{
+  const selected=Number(button.dataset.mode);
+  if(selected===mode) return;
+  mode=selected;
+  document.querySelectorAll('nav button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  draw();
+});
+draw();
+</script>
+</html>
