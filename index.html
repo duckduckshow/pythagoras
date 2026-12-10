@@ -70,7 +70,7 @@ function draw(){
   show('');
   if(mode===0){
     $('title').textContent='Ist das Dreieck rechtwinkelig?';
-    $('prompt').innerHTML='<p class="given">Seitenlängen: '+task.shown.join(' cm · ')+' cm</p><p>Setze die längste Seite rechts ein. Rechne danach beide Seiten der Gleichung aus und vergleiche.</p>';
+    $('prompt').innerHTML='<p class="given">Seitenlängen: '+task.shown.join(' cm · ')+' cm</p><p>Schreibe zuerst den Satz des Pythagoras auf. Tippe dann die ganze Gleichung mit den gegebenen Seitenlängen ein. Rechne beide Seiten aus und vergleiche die Ergebnisse.</p>';
     $('fields').innerHTML=section('1. Satz des Pythagoras aufschreiben','<div class="line">'+input('theorem','Satz des Pythagoras','equation','text')+'<button type="button" id="square-theorem" aria-label="Hoch zwei einfügen">²</button></div>')
       +section('2. Seitenlängen in die Gleichung einsetzen','<div class="line">'+input('substituted-equation','Ganze Gleichung mit eingesetzten Seitenlängen','equation','text')+'<button type="button" id="square-substitution" aria-label="Hoch zwei einfügen">²</button></div>')
       +section('3. Beide Seiten ausrechnen und vergleichen','<div class="line">'+input('left','Ergebnis links')+'<label class="sr" for="compare">Vergleichszeichen</label><select id="compare"><option value="">Zeichen</option><option value="=">=</option><option value="≠">≠</option></select>'+input('right','Ergebnis rechts')+'</div>')
