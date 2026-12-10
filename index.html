@@ -4,7 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pythagoras-Trainer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#192b39;background:#eff5f5;font:17px/1.5 system-ui,sans-serif}header{background:#123b40;color:white;padding:36px 20px 58px}header p{color:#d0eeea;margin:8px 0 0}h1{font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.05em;line-height:1.04;margin:0}main{padding:0 16px 30px;margin-top:-24px}.wrap{max-width:850px;margin-inline:auto}nav,article,details{background:white;border:1px solid #d5e5e5;border-radius:16px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}article{margin-top:14px;padding:clamp(16px,4vw,32px)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:9px 14px;background:#e2f1ef;color:#144943;font-weight:700}button[aria-pressed=true],button.primary{background:#14665b;color:white}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #ad580a;outline-offset:3px}input,select{border:1px solid #7d969c;border-radius:8px;padding:6px 9px;color:inherit;background:white;max-width:100%}input.short{width:5.2rem}input.formula{width:15rem}h2{font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.2;margin:8px 0 12px}.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92em;color:#3f5b62}.given{font-weight:750;color:#144943;background:#e2f1ef;border-radius:8px;padding:7px 12px;display:inline-block}fieldset{min-width:0;margin:14px 0;border:1px solid #d5e5e5;border-radius:10px;padding:10px 12px}legend{font-weight:750;padding-inline:5px}.line,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.muted{color:#465f65;font-size:.92em;display:block;margin-top:5px}.actions{margin-top:14px}.next{margin-left:auto}.feedback{background:#fff0d6;padding:10px 12px;border-radius:8px;margin-top:14px}.feedback.ok{background:#e2f5e9;color:#164a34}.feedback:empty{display:none}details{margin-top:14px;padding:12px 16px}summary{cursor:pointer;font-weight:700}.sketch{display:block;width:min(100%,240px);height:auto;margin:8px 0}.sketch text{font:700 16px system-ui;fill:#192b39}.sketch path{fill:none;stroke:#14665b;stroke-width:2}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:570px){nav{grid-template-columns:1fr}nav button{text-align:left}.next{margin-left:0}}
+*{box-sizing:border-box}body{margin:0;color:#192b39;background:#eff5f5;font:17px/1.5 system-ui,sans-serif}header{background:#123b40;color:white;padding:36px 20px 58px}header p{color:#d0eeea;margin:8px 0 0}h1{font-size:clamp(2rem,7vw,3.8rem);letter-spacing:-.05em;line-height:1.04;margin:0}main{padding:0 16px 30px;margin-top:-24px}.wrap{max-width:850px;margin-inline:auto}nav,article,details{background:white;border:1px solid #d5e5e5;border-radius:16px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}article{margin-top:14px;padding:clamp(16px,4vw,32px)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:9px 14px;background:#e2f1ef;color:#144943;font-weight:700}button[aria-pressed=true],button.primary{background:#14665b;color:white}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #ad580a;outline-offset:3px}input,select{border:1px solid #7d969c;border-radius:8px;padding:6px 9px;color:inherit;background:white;max-width:100%}input.short{width:5.2rem}h2{font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.2;margin:8px 0 12px}.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92em;color:#3f5b62}.given{font-weight:750;color:#144943;background:#e2f1ef;border-radius:8px;padding:7px 12px;display:inline-block}fieldset{min-width:0;margin:14px 0;border:1px solid #d5e5e5;border-radius:10px;padding:10px 12px}legend{font-weight:750;padding-inline:5px}.line,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.muted{color:#465f65;font-size:.92em;display:block;margin-top:5px}.actions{margin-top:14px}.next{margin-left:auto}.feedback{background:#fff0d6;padding:10px 12px;border-radius:8px;margin-top:14px}.feedback.ok{background:#e2f5e9;color:#164a34}.feedback:empty{display:none}details{margin-top:14px;padding:12px 16px}summary{cursor:pointer;font-weight:700}.sketch{display:block;width:min(100%,240px);height:auto;margin:8px 0}.sketch text{font:700 16px system-ui;fill:#192b39}.sketch path{fill:none;stroke:#14665b;stroke-width:2}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:570px){nav{grid-template-columns:1fr}nav button{text-align:left}.next{margin-left:0}}
+
+.radic{display:inline-flex;position:relative;padding-left:1.05em;vertical-align:middle;white-space:nowrap;line-height:1.25}
+.radic>svg{position:absolute;left:0;top:0;width:1.08em;height:100%;overflow:visible}
+.radicand{border-top:1.7px solid currentColor;padding:.16em .18em .04em}
+.radicand input.expression{width:clamp(7.5rem,40vw,13rem);padding:4px 8px}
+.formula-options label{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:5px 0;background:#eff7f6;border-radius:8px;cursor:pointer}
+.formula-options input{accent-color:#14665b}
 </style>
 <header><div class="wrap"><h1>Pythagoras-Trainer</h1><p>Dreiecke prüfen, Seiten berechnen und Textaufgaben lösen.</p></div></header>
 <main><div class="wrap">
@@ -75,23 +82,64 @@ function draw(){
     $('title').textContent='Berechne die Seite '+letters[i]+'.';
     const given=letters.flatMap((letter,index)=>index===i?[]:[letter+' = '+fmt(values[index])+' '+unit]).join(' · ');
     $('prompt').innerHTML=sketch+'<div class="given">'+given+'</div>';
-    $('fields').innerHTML=section('1. Formel für '+letters[i]+' angeben','<div class="line"><span>'+letters[i]+' =</span>'+input('formula','Formel für '+letters[i],'formula','text')+'<button id="root" type="button" aria-label="Wurzelzeichen einfügen">√</button><button id="square" type="button" aria-label="Quadratzeichen einfügen">²</button></div><small class="muted">Verwende a, b und c. Für das Quadrat geht auch ^2.</small>')
-      +section('2. Seitenlänge berechnen','<div class="line"><span>'+letters[i]+' =</span>'+input('result','Seitenlänge '+letters[i])+'<span>'+unit+'</span></div><small class="muted">'+rounding+'</small>');
-    $('root').onclick=()=>insertFormula('√()');
-    $('square').onclick=()=>insertFormula('²');
+    const options=[...formulaRows];
+    for(let j=options.length-1;j>0;j--){
+      const k=Math.floor(Math.random()*(j+1));
+      [options[j],options[k]]=[options[k],options[j]];
+    }
+    const choices=options.map(row=>{const [left,right,sign]=row;return '<label><input type="radio" name="formula" value="'+formulaRows.indexOf(row)+'"><span>'+letters[i]+' = '+radical(letters[left]+'² '+sign+' '+letters[right]+'²')+'</span></label>';}).join('');
+    $('fields').innerHTML=section('1. Richtige Formel auswählen','<div class="formula-options">'+choices+'</div>')
+      +'<div id="substitution" hidden>'+section('2. Seitenlängen einsetzen',
+        '<div class="line"><span>'+letters[i]+' =</span>'+radical(input('expression','Vollständiger Ausdruck unter der Wurzel','expression','text'))+'<button type="button" id="square-expression" aria-label="Hoch zwei einfügen">²</button></div><small class="muted">Du kannst auch ^2 tippen.</small>')+'</div>'
+      +'<div id="result-step" hidden>'+section('3. Seitenlänge berechnen',
+        '<div class="line"><span>'+letters[i]+' =</span>'+input('result','Seitenlänge '+letters[i])+'<span>'+unit+'</span></div><small class="muted">'+rounding+'</small>')+'</div>';
+    $('square-expression').onclick=()=>{
+      const field=$('expression');
+      if(field.readOnly) return;
+      field.setRangeText('²',field.selectionStart,field.selectionEnd,'end');
+      field.focus();
+    };
+    sideStep=0;
   } else {
     $('title').textContent=task.title;
     $('prompt').textContent=task.story;
     $('fields').innerHTML=section('Ergänze den Antwortsatz','<div class="line"><span>'+task.before+'</span>'+input('result','Zahl für den Antwortsatz')+'<span>'+task.after+'</span></div><small class="muted">'+rounding+'</small>');
   }
 }
-function insertFormula(symbol){
-  const field=$('formula');
-  if(field.readOnly) return;
-  const start=field.selectionStart;
-  field.setRangeText(symbol,start,field.selectionEnd,'end');
-  field.focus();
-  if(symbol==='√()') field.setSelectionRange(start+2,start+2);
+let sideStep=0;
+const formulaRows=[[2,1,'−'],[2,0,'−'],[0,1,'+']];
+function radical(content){
+  return '<span class="radic"><svg viewBox="0 0 20 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 14 L5 12 L10 23 L19.5 0.8" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg><span class="sr">Wurzel aus </span><span class="radicand">'+content+'</span></span>';
+}
+function checkSideStep(){
+  const {i,values}=task;
+  if(sideStep===0){
+    const choices=$('fields').querySelector('.formula-options');
+    const chosen=choices.querySelector('input:checked');
+    if(!chosen){show('Wähle zuerst eine Formel.');return;}
+    if(Number(chosen.value)!==i){show('Diese Formel passt noch nicht. Überlege, welche Seite gesucht ist.');return;}
+    choices.querySelectorAll('input').forEach(field=>field.disabled=true);
+    sideStep=1;
+    $('substitution').hidden=false;
+    show('Die Formel stimmt. Setze jetzt die beiden bekannten Seitenlängen ein.',true);
+    $('expression').focus();
+    return;
+  }
+  const [left,right,sign]=formulaRows[i];
+  const expression=$('expression');
+  const match=expression.value.trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:²|\^\s*2)\s*([+−-])\s*(\d+(?:[.,]\d+)?)\s*(?:²|\^\s*2)$/);
+  if(!match){show('Schreibe beide Seitenlängen mit Quadrat und setze das passende Rechenzeichen dazwischen. Für ² kannst du ^2 tippen.');return;}
+  const [,first,operation,second]=match;
+  const a=Number(first.replace(',','.')),b=Number(second.replace(',','.'));
+  const matches=a===values[left]&&b===values[right];
+  const swapped=i===2&&a===values[right]&&b===values[left];
+  if(operation.replace('-','−')!==sign||(!matches&&!swapped)){show('Vergleiche deinen Ausdruck mit der ausgewählten Formel. Stimmen die Seitenlängen, ihre Reihenfolge und das Rechenzeichen?');return;}
+  expression.readOnly=true;
+  $('square-expression').disabled=true;
+  sideStep=2;
+  $('result-step').hidden=false;
+  show('Die Seitenlängen sind richtig eingesetzt. Berechne jetzt das Ergebnis.',true);
+  $('result').focus();
 }
 function show(message,ok=false){
   $('feedback').innerHTML=message;
@@ -102,12 +150,6 @@ function value(id){
   const value=$(id).value.trim();
   return /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value)?Number(value.replace(',','.')):NaN;
 }
-const roots=[['c² − b²'],['c² − a²'],['a² + b²','b² + a²']];
-function acceptedFormula(raw,i){
-  const normalized=raw.toLowerCase().replace(/\s/g,'').replace(/−/g,'-').replace(/\^2/g,'²').replace(/^(sqrt|wurzel)/,'√');
-  const formula=normalized.startsWith(letters[i]+'=')?normalized.slice(2):normalized;
-  return roots[i].some(term=>formula==='√('+term.replace(/\s/g,'').replace('−','-')+')');
-}
 function calculate({values:[a,b,c],i}){
   return [c*c-b*b,c*c-a*a,a*a+b*b][i];
 }
@@ -116,10 +158,10 @@ function explain(){
     const {a,b,c}=task, left=a*a+b*b, right=c*c;
     return a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+left+'.<br>'+c+'² = '+right+'.<br>'+left+(left===right?' = ':' ≠ ')+right+'. Das Dreieck ist '+(left===right?'rechtwinkelig.':'nicht rechtwinkelig.');
   }
-  const {values:[a,b,c],i,unit}=task;
-  const terms=[c+'² − '+b+'²',c+'² − '+a+'²',a+'² + '+b+'²'];
+  const {values,i,unit}=task;
+  const [left,right,sign]=formulaRows[i];
   const radicand=calculate(task), answer=Math.sqrt(radicand);
-  const formula=letters[i]+' = √('+roots[i][0]+') = √('+terms[i]+') = √'+radicand;
+  const formula=letters[i]+' = '+radical(letters[left]+'² '+sign+' '+letters[right]+'²')+' = '+radical(fmt(values[left])+'² '+sign+' '+fmt(values[right])+'²')+' = '+radical(radicand);
   const result=formula+(Number.isInteger(answer)?' = ':' ≈ ')+fmt(answer)+' '+unit+'.';
   return mode===2?result+'<br>'+task.before+' '+fmt(answer)+' '+task.after:result;
 }
@@ -127,7 +169,7 @@ function finish(){
   finished=true;
   $('check').disabled=true;
   $('fields').querySelectorAll('input').forEach(field=>field.readOnly=true);
-  $('fields').querySelectorAll('select,button').forEach(field=>field.disabled=true);
+  $('fields').querySelectorAll('select,button,input[type=radio]').forEach(field=>field.disabled=true);
   $('next').focus();
 }
 $('form').onsubmit=event=>{
@@ -143,7 +185,7 @@ $('form').onsubmit=event=>{
     if($('compare').value!==(equal?'=':'≠')) return show('Vergleiche die beiden ausgerechneten Zahlen. Sind sie gleich?');
     if($('verdict').value!==(equal?'ja':'nein')) return show('Wenn die beiden Zahlen gleich sind, ist das Dreieck rechtwinkelig. Wähle die passende Antwort.');
   } else {
-    if(mode===1&&!acceptedFormula($('formula').value,task.i)) return show('Überprüfe die Formel. Verwende die Seitenbuchstaben und setze alles unter der Wurzel in Klammern.');
+    if(mode===1&&sideStep<2) return checkSideStep();
     if(value('result')!==Number(Math.sqrt(calculate(task)).toFixed(2))) return show('Überprüfe die Seitenlänge. Ziehe am Ende die Wurzel und runde bei Bedarf auf zwei Nachkommastellen.');
   }
   scores[mode]++;
@@ -155,6 +197,8 @@ $('hint').onclick=()=>{
   if(finished) return;
   if(mode===0) return show('Links stehen die Quadrate der kürzeren Seiten, rechts das Quadrat der längsten Seite.');
   if(mode===2) return show('Skizziere ein rechtwinkeliges Dreieck. Welche Seite liegt gegenüber dem rechten Winkel? Entscheide dann, ob du die Quadrate addierst oder voneinander abziehst.');
+  if(sideStep===1) return show('Ersetze die Buchstaben durch die Seitenlängen. Schreibe auch die Quadrate und das Rechenzeichen aus der Formel dazu.');
+  if(sideStep===2) return show('Quadriere die eingesetzten Zahlen. Rechne danach unter der Wurzel weiter und ziehe zuletzt die Wurzel.');
   show(task.i===2?'Du suchst die Hypotenuse. Addiere die beiden Kathetenquadrate und ziehe die Wurzel.':'Du suchst eine Kathete. Ziehe vom Hypotenusenquadrat das Quadrat der bekannten Kathete ab und ziehe die Wurzel.');
 };
 $('solution').onclick=()=>{if(!finished){show('<strong>Lösung</strong><br>'+explain());finish();}};
