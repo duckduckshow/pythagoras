@@ -9,7 +9,7 @@
 .radic{display:inline-flex;position:relative;padding-left:1.05em;vertical-align:middle;white-space:nowrap;line-height:1.25}
 .radic>svg{position:absolute;left:0;top:0;width:1.08em;height:100%;overflow:visible}
 .radicand{border-top:1.7px solid currentColor;padding:.16em .18em .04em}
-.radicand input.expression{width:clamp(7.5rem,40vw,13rem);padding:4px 8px}
+input.equation{width:min(13rem,100%)}.radicand input.expression{width:clamp(7.5rem,40vw,13rem);padding:4px 8px}
 .formula-options label{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:5px 0;background:#eff7f6;border-radius:8px;cursor:pointer}
 .formula-options input{accent-color:#14665b}
 </style>
@@ -71,9 +71,12 @@ function draw(){
   if(mode===0){
     $('title').textContent='Ist das Dreieck rechtwinkelig?';
     $('prompt').innerHTML='<p class="given">Seitenlängen: '+task.shown.join(' cm · ')+' cm</p><p>Setze die längste Seite rechts ein. Rechne danach beide Seiten der Gleichung aus und vergleiche.</p>';
-    $('fields').innerHTML=section('1. Seitenlängen einsetzen','<div class="line">'+input('first','Erste kürzere Seitenlänge')+'<span>² +</span>'+input('second','Zweite kürzere Seitenlänge')+'<span>²</span><span>≟</span>'+input('longest','Längste Seitenlänge')+'<span>²</span></div>')
-      +section('2. Beide Seiten ausrechnen und vergleichen','<div class="line">'+input('left','Ergebnis links')+'<label class="sr" for="compare">Vergleichszeichen</label><select id="compare"><option value="">Zeichen</option><option value="=">=</option><option value="≠">≠</option></select>'+input('right','Ergebnis rechts')+'</div>')
-      +section('3. Ist das Dreieck rechtwinkelig?','<label class="sr" for="verdict">Ist das Dreieck rechtwinkelig?</label><select id="verdict"><option value="">Bitte auswählen</option><option value="ja">Ja</option><option value="nein">Nein</option></select>');
+    $('fields').innerHTML=section('1. Satz des Pythagoras aufschreiben','<div class="line">'+input('theorem','Satz des Pythagoras','equation','text')+'<button type="button" id="square-theorem" aria-label="Hoch zwei einfügen">²</button></div>')
+      +section('2. Seitenlängen in die Gleichung einsetzen','<div class="line">'+input('substituted-equation','Ganze Gleichung mit eingesetzten Seitenlängen','equation','text')+'<button type="button" id="square-substitution" aria-label="Hoch zwei einfügen">²</button></div>')
+      +section('3. Beide Seiten ausrechnen und vergleichen','<div class="line">'+input('left','Ergebnis links')+'<label class="sr" for="compare">Vergleichszeichen</label><select id="compare"><option value="">Zeichen</option><option value="=">=</option><option value="≠">≠</option></select>'+input('right','Ergebnis rechts')+'</div>')
+      +section('4. Ist das Dreieck rechtwinkelig?','<label class="sr" for="verdict">Ist das Dreieck rechtwinkelig?</label><select id="verdict"><option value="">Bitte auswählen</option><option value="ja">Ja</option><option value="nein">Nein</option></select>');
+    $('square-theorem').onclick=()=>insertSquare($('theorem'));
+    $('square-substitution').onclick=()=>insertSquare($('substituted-equation'));
     return;
   }
   const {values,i,unit}=task;
@@ -93,18 +96,23 @@ function draw(){
         '<div class="line"><span>'+letters[i]+' =</span>'+radical(input('expression','Vollständiger Ausdruck unter der Wurzel','expression','text'))+'<button type="button" id="square-expression" aria-label="Hoch zwei einfügen">²</button></div><small class="muted">Du kannst auch ^2 tippen.</small>')+'</div>'
       +'<div id="result-step" hidden>'+section('3. Seitenlänge berechnen',
         '<div class="line"><span>'+letters[i]+' =</span>'+input('result','Seitenlänge '+letters[i])+'<span>'+unit+'</span></div><small class="muted">'+rounding+'</small>')+'</div>';
-    $('square-expression').onclick=()=>{
-      const field=$('expression');
-      if(field.readOnly) return;
-      field.setRangeText('²',field.selectionStart,field.selectionEnd,'end');
-      field.focus();
-    };
+    $('square-expression').onclick=()=>insertSquare($('expression'));
     sideStep=0;
   } else {
     $('title').textContent=task.title;
     $('prompt').textContent=task.story;
     $('fields').innerHTML=section('Ergänze den Antwortsatz','<div class="line"><span>'+task.before+'</span>'+input('result','Zahl für den Antwortsatz')+'<span>'+task.after+'</span></div><small class="muted">'+rounding+'</small>');
   }
+}
+function insertSquare(field){
+  if(field.readOnly) return;
+  field.setRangeText('²',field.selectionStart,field.selectionEnd,'end');
+  field.focus();
+}
+function correctTheorem(raw){
+  const [left,right,...extra]=raw.toLowerCase().replace(/\s/g,'').replace(/\^2/g,'²').split('=');
+  const sum=term=>term==='a²+b²'||term==='b²+a²';
+  return extra.length===0&&((sum(left)&&right==='c²')||(left==='c²'&&sum(right)));
 }
 let sideStep=0;
 const formulaRows=[[2,1,'−'],[2,0,'−'],[0,1,'+']];
@@ -156,7 +164,7 @@ function calculate({values:[a,b,c],i}){
 function explain(){
   if(mode===0){
     const {a,b,c}=task, left=a*a+b*b, right=c*c;
-    return a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+left+'.<br>'+c+'² = '+right+'.<br>'+left+(left===right?' = ':' ≠ ')+right+'. Das Dreieck ist '+(left===right?'rechtwinkelig.':'nicht rechtwinkelig.');
+    return 'a² + b² = c².<br>'+a+'² + '+b+'² = '+a*a+' + '+b*b+' = '+left+'.<br>'+c+'² = '+right+'.<br>'+left+(left===right?' = ':' ≠ ')+right+'. Das Dreieck ist '+(left===right?'rechtwinkelig.':'nicht rechtwinkelig.');
   }
   const {values,i,unit}=task;
   const [left,right,sign]=formulaRows[i];
@@ -177,9 +185,14 @@ $('form').onsubmit=event=>{
   if(finished) return;
   if(mode===0){
     const {a,b,c}=task, left=a*a+b*b, right=c*c, equal=left===right;
-    if(value('longest')!==c) return show('Rechts kommt die längste Seitenlänge hin.');
-    const first=value('first'),second=value('second');
-    if(!((first===a&&second===b)||(first===b&&second===a))) return show('Setze links die beiden kürzeren Seitenlängen ein.');
+    if(!correctTheorem($('theorem').value)) return show('Beginne mit dem Satz des Pythagoras. Verwende a und b für die kürzeren Seiten und c für die längste Seite.');
+    const written=$('substituted-equation').value.replace(/\s/g,'').replace(/\^2/g,'²');
+    const equation=written.match(/^(\d+)²\+(\d+)²(=|≟|≠)(\d+)²$/);
+    if(!equation) return show('Schreibe die ganze Gleichung mit beiden Quadraten links, dem Vergleichszeichen und dem Quadrat rechts. Für ² kannst du den Button nutzen oder ^2 tippen.');
+    const [,first,second,comparison,longest]=equation;
+    if(Number(longest)!==c) return show('Rechts kommt das Quadrat der längsten Seitenlänge hin.');
+    if(!((Number(first)===a&&Number(second)===b)||(Number(first)===b&&Number(second)===a))) return show('Setze links die beiden kürzeren Seitenlängen ein.');
+    if(comparison==='≠'&&equal) return show('Prüfe das Vergleichszeichen noch einmal. Die beiden Seiten der Gleichung ergeben hier dieselbe Zahl.');
     if(value('left')!==left) return show('Quadriere links jede Seitenlänge einzeln. Addiere dann die beiden Quadrate.');
     if(value('right')!==right) return show('Quadriere rechts die längste Seitenlänge.');
     if($('compare').value!==(equal?'=':'≠')) return show('Vergleiche die beiden ausgerechneten Zahlen. Sind sie gleich?');
